@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangladesh</title>
+    <!-- Include jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <script>
+        $(document).ready(function(){
+            $('#division').change(function(){
+                var divisionId = $('#division option:selected').val()
+                var divisionName = $('#division option:selected').text()
+                // var division = $(this).text()
+                $('#divisionValue').text(divisionId)
+                $('#divisionValue').append(" ")
+                $('#divisionValue').append(divisionName)
+
+                // clear district and Upazilla select option
+                // $('#district').empty().prop('disabled', true)
+                $('#district').empty() // Empty the district select option
+                $('#district').append('<option value="">-- Select District --</option>');
+                if(divisionId){
+                    $.ajax({
+                        url: `/get_districts/${divisionId}`,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data){
+                            var districts = data.districts;
+                            console.log(data.districts); 
+                            
+                            districts.map((district)=>{
+                                $('#district').append(`<option value="${district.id}">${district.title}</option>`);
+                            }); 
+                            
+                        },
+                        error: function(error){
+                            console.error('Error fetching the data', error)
+                        }
+                    })
+                }
+            });
+
+            $('#district').change(function(){
+                var districtId = $('#district option:selected').val()
+                var districtName = $('#district option:selected').text()
+                // var district = $(this).text()
+                $('#districtValue').text(districtId)
+                $('#districtValue').append(" ")
+                $('#districtValue').append(districtName)
+
+                // clear upazilla and Upazilla select option
+                // $('#upazilla').empty().prop('disabled', true)
+                $('#upazilla').empty() // Empty the upazilla select option
+                $('#upazilla').append('<option value="">-- Select Upazilla --</option>');
+                if(districtId){
+                    $.ajax({
+                        url: `/get_upazillas/${districtId}`,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data){
+                            var upazillas = data.upazillas;
+                            console.log(data.upazillas); 
+                            
+                            upazillas.map((upazilla)=>{
+                                $('#upazilla').append(`<option value="${upazilla.id}">${upazilla.title}</option>`);
+                            }); 
+                            
+                        },
+                        error: function(error){
+                            console.error('Error fetching the data', error)
+                        }
+                    })
+                }
+            });  
+
+            $('#upazilla').change(function(){
+                var upazillaId = $('#upazilla option:selected').val()
+                var upazillaName = $('#upazilla option:selected').text()
+                // var upazilla = $(this).text()
+                $('#upazillaValue').text(upazillaId)
+                $('#upazillaValue').append(" ")
+                $('#upazillaValue').append(upazillaName)                
+            });  
+        }); 
+    </script>
+</head>
+<body>
+    <form>
+        <label for="division">Division</label>
+        <select name="division" id="division">
+            <option value="">-- Select Division --</option>
+            {% for division in divisions %}
+                <option value="{{division.id}}">{{division.title}}</option>
+            {% endfor %}
+        </select>
+
+        <label for="district">District</label>
+        <select name="district" id="district">
+            <option value="">-- Select District --</option>
+            {% for district in districts %}
+                <option value="{{district.id}}">{{district.title}}</option>
+            {% endfor %}
+        </select>
+
+        <label for="upazilla">Upazilla</label>
+        <select name="upazilla" id="upazilla">
+            <option value="">-- Select Upazilla --</option>
+            {% for upazilla in upazillas %}
+                <option value="{{upazilla.id}}">{{upazilla.title}}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <div>
+        <h3>Selected value</h3>
+        <p>Division: <span id="divisionValue"></span></p>
+        <p>District: <span id="districtValue"></span></p>
+        <p>Upazilla: <span id="upazillaValue"></span></p>
+    </div>
+</body>
+</html>
